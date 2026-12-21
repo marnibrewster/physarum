@@ -44,6 +44,24 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 - Questions for later: seeded random numbers for fair comparisons between runs; typed arrays (`Float32Array`) instead of objects, for the GPU.
 **Next:** Wrap the agents around the edges (leave on the right, come back on the left). Small cleanup first: `start`, `shift` and the commented-out `if` in `step` no longer do anything, and the dot color can be set once before the loop.
 
+## 2026-12-21 (second session): Edge wrapping and the trail map
+
+**Goal:** Keep the dots on the canvas, then start the trail map.
+**What I asked for help with:** Wrapping at the edges, starting the trail map, what "sum of trail" means, and whether the lines on screen are the memory of where the dots were drawn (yes).
+**What I ran:** Edited `src/main.ts` by hand with `npm run dev` running; committed the wrapping.
+**Result:**
+- Agents that leave one edge come back on the opposite one.
+- `trail`: a `Float32Array` with one number per pixel. Each agent adds 1 to the cell under it every frame.
+- The screen now shows the trail, not the dots: each trail number becomes a gray pixel through `ImageData`.
+- Every cell keeps 95% of its value each frame, so each agent looks like a comet with a fading tail.
+**Roadblocks:** The check on the trail total logged 60 at "frame" 60 instead of 120,000. The frame counter was inside the agent loop, so it counted deposits, not frames. Moved below the loop, it grew by exactly 2,000 per frame, so no deposits were being lost.
+**What I learned / decided:** (see NOTES.md, 2026-12-21)
+- A grid can be stored as one long row of numbers: `index = y * width + x`.
+- `ImageData` holds four numbers per pixel (red, green, blue, alpha), so trail cell `i` starts at `i * 4`.
+- Without decay the canvas washes out to white. With decay the total levels off where the loss matches the gain.
+- The trail is the agents' shared memory. They write to it but don't read it yet.
+**Next:** Sensing: each agent looks at the trail ahead, ahead-left and ahead-right, and turns toward the strongest. Small cleanup first: the "Clear the canvas" comment in `step` and the four drawing lines near the top of `src/main.ts` are left over from the dots.
+
 
 # Template
 ## Today's date, ex: 2026-12-20

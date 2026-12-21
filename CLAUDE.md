@@ -38,7 +38,7 @@ It can grow in many directions. It's a direction to wander in, not a plan to fin
 ## Repo layout
 
 - Vite 8 + TypeScript (`vanilla-ts` template, no framework). `npm run dev` starts the dev server (port 5173, or the next free one). `index.html` loads `src/main.ts`; the starter code is gone (`public/icons.svg` is a leftover).
-- `src/main.ts` (2026-12-21): a 400×300 canvas, 2,000 agents with random positions and headings, a `requestAnimationFrame` loop that clears, moves and draws them. No edge wrapping, sensing or trail yet.
+- `src/main.ts` (2026-12-21): a 400×300 canvas, 2,000 agents with random positions and headings, edge wrapping, and a trail map (`Float32Array`, one number per pixel). Each `requestAnimationFrame` step: agents move and deposit, the trail decays, and the trail (not the agents) is drawn with `ImageData`. No sensing or diffusion yet.
 - Plan: a CPU version on a 2D canvas first, then the same model in WebGPU.
 - I write React + TypeScript every day; vanilla DOM and canvas (immediate mode) are new to me, so explain them by contrast with React where it helps.
 

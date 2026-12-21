@@ -13,6 +13,10 @@ One line each, newest at the bottom of each section.
 - 2026-12-21: Each frame: clear once, then update and draw every agent. Physarum will later split this into "all agents move" then "draw the trail map".
 - 2026-12-21: Agents are `{ x, y, heading }` objects for now, for readability. Planned, not done: switch to a `Float32Array` laid out `[x, y, heading, …]` before the GPU port, since the GPU only takes flat buffers.
 - 2026-12-21: Planned, not done: a seeded random generator (e.g. mulberry32) so runs with different food points can be compared fairly.
+- 2026-12-21: Agents wrap around the edges while learning the model on a blank canvas; real edges (city outline, rivers) replace this when the map comes in.
+- 2026-12-21: The trail map is one `Float32Array`, one number per pixel, stored row by row (`y * width + x`), the same layout images and GPU buffers use.
+- 2026-12-21: Draw the trail, not the agents (replaces "clear once, then update and draw every agent"). Each frame: all agents move and deposit 1, the trail decays, then the whole trail is written to the screen with `ImageData`.
+- 2026-12-21: Decay is ×0.95 per frame and display brightness is ×200. Both are starting values to play with; brightness only affects the picture, not the simulation.
 
 ### MAP
 

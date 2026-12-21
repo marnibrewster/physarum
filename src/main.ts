@@ -21,6 +21,10 @@ ctx.fillRect(canvas.width / 2, canvas.height / 2, 1, 1);
 type Agent = { x: number; y: number; heading: number; }
 const agents: Agent[] = [];
 
+const trail = new Float32Array(canvas.width * canvas.height);
+
+const image = ctx.createImageData(canvas.width, canvas.height);
+
 for (let i = 0; i < 2000; i++) {
   // floor these for cripsness so that they're not drawn on half pixels
   agents.push({ x:  Math.random() * canvas.width, y:  Math.random() * canvas.height, heading: Math.random() * 2 * Math.PI } );
@@ -36,9 +40,6 @@ function step() {
   // Clear the canvas before we redraw all of the dots at their new locations:
   const width = canvas.width;
   const height = canvas.height;
-  ctx.fillStyle = '#0b0f0e';
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = 'hotpink';
   
 
   for (const a of agents) {  
@@ -56,10 +57,23 @@ function step() {
     if (a.y >= height) {
       a.y = a.y - height;
     }
-    ctx.fillRect(Math.floor(a.x), Math.floor(a.y), 1, 1);
+    
+    const index = Math.floor(a.y) * width + Math.floor(a.x);
+    trail[index] += 1;
   }
+
+  for (let i = 0; i < trail.length; i++) {
+    trail[i] *= 0.95;
+    const brightness = trail[i] * 200;
+    image.data[i * 4] = brightness; // red
+    image.data[i * 4 + 1] = brightness; // green
+    image.data[i * 4 + 2] = brightness; // blue
+    image.data[i * 4 + 3] = 255; // alpha: fully opaque
+  }
+  ctx.putImageData(image, 0, 0);
   
-    requestAnimationFrame(step);
+  requestAnimationFrame(step);
 }
+
 
 requestAnimationFrame(step);
