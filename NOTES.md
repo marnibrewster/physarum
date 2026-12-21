@@ -1,0 +1,35 @@
+# Decisions
+
+One line each, newest at the bottom of each section.
+
+### SIMULATION
+
+- 2026-12-20: Agent model first (Jones 2010): each agent senses trail ahead/left/right, turns toward the strongest, moves, deposits; the trail map diffuses and decays every frame.
+- 2026-12-20: CPU version first (plain TypeScript on a 2D canvas, a few thousand agents) to learn the model without a new technology in the way; then port to WebGPU compute shaders for density (hundreds of thousands to millions of agents), which the fine vein-like networks need.
+- 2026-12-20: Vite + TypeScript, no framework: the app is one canvas and a loop. Types help later with GPU buffer sizes and byte offsets.
+- 2026-12-20: Tero's flow model (tubes that thicken with flow, solved as a linear system on a graph Laplacian) comes later; it runs on the CPU, no GPU needed.
+- 2026-12-21: Agents keep fractional positions; round to a pixel (`Math.floor`) only when drawing or depositing trail.
+- 2026-12-21: Step the state each frame (Euler: position += direction × speed) rather than computing position from elapsed time; agents decide each turn from what they sense, so there's no formula for where they'll be.
+- 2026-12-21: Each frame: clear once, then update and draw every agent. Physarum will later split this into "all agents move" then "draw the trail map".
+- 2026-12-21: Agents are `{ x, y, heading }` objects for now, for readability. Planned, not done: switch to a `Float32Array` laid out `[x, y, heading, …]` before the GPU port, since the GPU only takes flat buffers.
+- 2026-12-21: Planned, not done: a seeded random generator (e.g. mulberry32) so runs with different food points can be compared fairly.
+
+### MAP
+
+- 2026-12-20: Two kinds of map, compared later. Free space (Tero's Tokyo approach): only land, water and food; the network is designed from scratch. Street graph: Tero's model starts with every street as a tube and prunes; too dense for the physical dish, natural in code.
+- 2026-12-20: Rivers are barriers, bridges are the only crossings (narrow land strips at real bridge locations). The Schuylkill matters most (West Philly / University City vs Center City); the Delaware is mostly the city's edge. Which bridges count (car, pedestrian, rail-trail) is still open.
+- 2026-12-20: One-way streets don't fit Physarum (its tubes shuttle both ways); leave direction out.
+- 2026-12-20: Map the Indego service area, not the whole city: at dish size the whole city is about 1:125,000 and clusters would crowd.
+- 2026-12-20: Food points (still open) set the question: trip volume = riding as it is; population or jobs = people whether or not they ride; equity weighting (car-free households, SEPTA-cut neighborhoods) = people with the fewest options. Same simulation, different food, compare networks.
+
+### ORGANISM
+
+- 2026-12-20: Order dormant sclerotia, not active plasmodium: they survive winter shipping and wait until needed.
+- 2026-12-20: Plain agar (1–2%), rolled oats, dark, room temperature. Physarum avoids light and salt, so either can mark barriers (Tero used light for coastline and mountains). Test whether dim red light disturbs it before relying on it for photos.
+- 2026-12-20: Shape the agar with a silicone mold rather than cutting: the master is a copy of the agar piece (land raised, rivers as gaps); platinum-cure, food-safe silicone; the mold can be the growing dish. Avoid resin (SLA) masters (they can stop platinum silicone curing); PLA softens near 60 °C, so prefer PETG or let the agar cool. No release agent. Clean with alcohol between runs. Simplify narrow rivers at dish scale.
+- 2026-12-20: Before the map: two oats, then a triangle, to learn how it behaves.
+- 2026-12-20: Printing the master: a family member's 3D printer, or a NextFab membership. Not decided.
+
+### VALUE AND LIMITS
+
+- 2026-12-20: No Philadelphia version found (closest: NJIT's slime-mold-inspired on-demand buses with Monroe County, PA). A slime mold network is a provocation, not a plan: it doesn't know streets, hills, cost or politics. Real value: measurable comparison (total length, travel efficiency, fault tolerance) against bike lanes and SEPTA; gaps where it builds a strong link the city lacks; explaining efficiency vs resilience to the public.

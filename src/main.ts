@@ -1,60 +1,61 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+document.querySelector<HTMLDivElement>('#app')!.innerHTML = `<canvas id="myCanvas" width="400" height="300"></canvas>`;
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const canvas = document.getElementById('myCanvas') as HTMLCanvasElement | null;
 
-<div class="ticks"></div>
+if (!canvas) {
+  throw new Error('Could not find canvas');
+}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+const ctx = canvas.getContext('2d');
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+if (!ctx) {
+  throw new Error('Could not initialize 2D context');
+}
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+ctx.fillStyle = '#0b0f0e';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ctx.fillStyle = '#10b981';
+ctx.fillRect(canvas.width / 2, canvas.height / 2, 1, 1);
+
+type Agent = { x: number; y: number; heading: number; }
+const agents: Agent[] = [];
+
+for (let i = 0; i < 2000; i++) {
+  // floor these for cripsness so that they're not drawn on half pixels
+  // ctx.fillRect(Math.floor(Math.random() * canvas.width), Math.floor(Math.random() * canvas.height), 1, 1);
+  agents.push({ x:  Math.random() * canvas.width, y:  Math.random() * canvas.height, heading: Math.random() * 2 * Math.PI } );
+}
+
+let start: DOMHighResTimeStamp | undefined;
+
+function step(timestamp: DOMHighResTimeStamp) {
+  if (start === undefined) {
+    start = timestamp;
+  }
+
+  if (!ctx || !canvas) {
+    return;
+  }
+  
+  
+  const shift = 200;
+  const speed = 1;
+    
+  // Clear the canvas before we redraw all of the dots at their new locations:
+  ctx.fillStyle = '#0b0f0e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (const a of agents) {
+    ctx.fillStyle = 'hotpink';
+    a.x = a.x + Math.cos(a.heading) * speed;
+    a.y = a.y + Math.sin(a.heading) * speed;
+    ctx.fillRect(Math.floor(a.x), Math.floor(a.y), 1, 1);
+  }
+  
+  // if (shift < 200) {    
+    requestAnimationFrame(step);
+  // }
+}
+
+requestAnimationFrame(step);
