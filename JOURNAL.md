@@ -79,6 +79,22 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 **Next:** Diffusion: spread each trail cell a little into its neighbors, the last missing piece of the basic Jones model. Before that, maybe just play with the numbers (sensor distance, angles, decay). Leftovers to delete: the "Clear the canvas" comment and the four drawing lines near the top of `src/main.ts`.
 **Recordings:** `captures/2026-12-23-network.mov` (the network forming).
 
+## 2026-12-23 (second session): Diffusion
+
+**Goal:** Add diffusion, the last piece of the basic Jones model.
+**What I asked for help with:** Starting diffusion.
+**What I ran:** Edited `src/main.ts` by hand with `npm run dev` running.
+**Result:**
+- `diffuse()` runs once per frame, after the agents move and before the decay. Each trail cell moves part of the way toward the average of its 3×3 block.
+- The veins look smoother.
+- The core loop is complete: sense, turn, move, deposit, diffuse, decay.
+**Roadblocks:** None.
+**What I learned / decided:** (see NOTES.md, 2026-12-23)
+- Diffusion needs a second array: read from the old trail and write to the new one, or later cells would average neighbors that had already changed.
+- Nothing holds the network open yet, so it keeps merging into fewer lines. Food should give it fixed points to stay connected to.
+**Next:** Food: fixed points that add trail every frame. Two points first, then a triangle. Will it build a triangle, or a Y that meets in the middle? Easy things to try before that: the number of agents, and feelers that reach 20 pixels instead of 9.
+**Recordings:** `captures/2026-12-23-diffuse.mov` (smoother veins, with diffusion on).
+
 
 # Template
 ## Today's date, ex: 2026-12-20

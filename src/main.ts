@@ -17,26 +17,46 @@ const width = canvas.width;
 const height = canvas.height;
 
 ctx.fillStyle = '#0b0f0e';
-ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillRect(0, 0, width, height);
 
 ctx.fillStyle = '#10b981';
-ctx.fillRect(canvas.width / 2, canvas.height / 2, 1, 1);
+ctx.fillRect(width / 2, height / 2, 1, 1);
 
 type Agent = { x: number; y: number; heading: number; }
 const agents: Agent[] = [];
 
-const trail = new Float32Array(canvas.width * canvas.height);
+const trail = new Float32Array(width * height);
+const nextTrail = new Float32Array(width * height);
+const diffuseAmount = 0.2;
 
-const image = ctx.createImageData(canvas.width, canvas.height);
+const image = ctx.createImageData(width, height);
 
 for (let i = 0; i < 2000; i++) {
   // floor these for cripsness so that they're not drawn on half pixels
-  agents.push({ x:  Math.random() * canvas.width, y:  Math.random() * canvas.height, heading: Math.random() * 2 * Math.PI } );
+  agents.push({ x:  Math.random() * width, y:  Math.random() * height, heading: Math.random() * 2 * Math.PI } );
 }
 
 const sensorDistance = 9;
 const sensorAngle = Math.PI / 4; // 45 degrees
 const turnAngle = Math.PI / 4; // 45 degrees
+
+function diffuse() {
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let sum = 0;
+      for (let dy = -1; dy<= 1; dy++) {
+        for (let dx = -1; dx<= 1; dx++) {
+          const nx = (x + dx + width) % width;
+          const ny = (y + dy + height) % height;
+          sum += trail[ny * width + nx];
+        }
+      }
+      const i = y * width + x;
+      nextTrail[i] = trail[i] * (1 - diffuseAmount) + (sum / 9) * diffuseAmount;
+    }
+  }
+  trail.set(nextTrail);
+}
 
 function sense(a: Agent, offset: number) {
   const angle = a.heading + offset;
@@ -85,6 +105,8 @@ function step() {
     const index = Math.floor(a.y) * width + Math.floor(a.x);
     trail[index] += 1;
   }
+
+  diffuse();
 
   for (let i = 0; i < trail.length; i++) {
     trail[i] *= 0.95;

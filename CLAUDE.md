@@ -38,8 +38,8 @@ It can grow in many directions. It's a direction to wander in, not a plan to fin
 ## Repo layout
 
 - Vite 8 + TypeScript (`vanilla-ts` template, no framework). `npm run dev` starts the dev server (port 5173, or the next free one). `index.html` loads `src/main.ts`; the starter code is gone (`public/icons.svg` is a leftover).
-- `src/main.ts` (2026-12-23): a 400×300 canvas, 2,000 agents with random positions and headings, edge wrapping, and a trail map (`Float32Array`, one number per pixel). Each `requestAnimationFrame` step: agents sense the trail (ahead, left, right), turn toward the strongest, move and deposit; then the trail decays, and the trail (not the agents) is drawn with `ImageData`. The agents form a network. No diffusion, food or map yet.
-- `captures/`: short screen recordings of each visible stage, named `YYYY-MM-DD-what-it-shows.mov`: `2026-12-21-dots` (moving agents, no trail), `2026-12-21-comets` (fading trail, no sensing), `2026-12-23-network` (agents follow the trail). JOURNAL.md entries say which recording goes with which session.
+- `src/main.ts` (2026-12-23): a 400×300 canvas, 2,000 agents with random positions and headings, edge wrapping, and a trail map (`Float32Array`, one number per pixel). Each `requestAnimationFrame` step: agents sense the trail (ahead, left, right), turn toward the strongest, move and deposit; then the trail diffuses (`diffuse()`, 3×3 average) and decays, and the trail (not the agents) is drawn with `ImageData`. The agents form a network that keeps merging into fewer lines. No food or map yet; food points are next.
+- `captures/`: short screen recordings of each visible stage, named `YYYY-MM-DD-what-it-shows.mov`: `2026-12-21-dots` (moving agents, no trail), `2026-12-21-comets` (fading trail, no sensing), `2026-12-23-network` (agents follow the trail), `2026-12-23-diffuse` (the same, with diffusion). JOURNAL.md entries say which recording goes with which session.
 - Plan: a CPU version on a 2D canvas first, then the same model in WebGPU.
 - I write React + TypeScript every day; vanilla DOM and canvas (immediate mode) are new to me, so explain them by contrast with React where it helps.
 

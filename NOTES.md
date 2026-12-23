@@ -21,6 +21,8 @@ One line each, newest at the bottom of each section.
 - 2026-12-23: Simpler than Jones on one point: when both sides beat ahead, his agents turn randomly; ours turn to the stronger side.
 - 2026-12-23: The network never settles for good. In a separate one-minute test of the same rules (one run), it kept merging into fewer, larger loops. So any comparison between runs needs the same number of frames.
 - 2026-12-23: Record a short video in `captures/` whenever the picture visibly changes, named `YYYY-MM-DD-what-it-shows.mov`. Keep files to a few MB, since git keeps every version.
+- 2026-12-23: Diffusion: each cell moves `diffuseAmount` (0.2 for now) of the way toward its 3×3 average, using a second array (`nextTrail`). Jones uses the full average, which is an amount of 1.
+- 2026-12-23: More diffusion seems to thin the network faster. In separate one-minute tests (one run per setting), 0.05 still had a few large loops at the end; 0.2 and above had only a few strands. Pick by eye for now.
 
 ### MAP
 
