@@ -17,6 +17,10 @@ One line each, newest at the bottom of each section.
 - 2026-12-21: The trail map is one `Float32Array`, one number per pixel, stored row by row (`y * width + x`), the same layout images and GPU buffers use.
 - 2026-12-21: Draw the trail, not the agents (replaces "clear once, then update and draw every agent"). Each frame: all agents move and deposit 1, the trail decays, then the whole trail is written to the screen with `ImageData`.
 - 2026-12-21: Decay is ×0.95 per frame and display brightness is ×200. Both are starting values to play with; brightness only affects the picture, not the simulation.
+- 2026-12-23: Sensing: three readings, 9 pixels out, at 0 and ±45°; turn 45° toward the strongest, keep going if ahead is strongest or tied. Starting values to play with.
+- 2026-12-23: Simpler than Jones on one point: when both sides beat ahead, his agents turn randomly; ours turn to the stronger side.
+- 2026-12-23: The network never settles for good. In a separate one-minute test of the same rules (one run), it kept merging into fewer, larger loops. So any comparison between runs needs the same number of frames.
+- 2026-12-23: Record a short video in `captures/` whenever the picture visibly changes, named `YYYY-MM-DD-what-it-shows.mov`. Keep files to a few MB, since git keeps every version.
 
 ### MAP
 
@@ -37,3 +41,4 @@ One line each, newest at the bottom of each section.
 ### VALUE AND LIMITS
 
 - 2026-12-20: No Philadelphia version found (closest: NJIT's slime-mold-inspired on-demand buses with Monroe County, PA). A slime mold network is a provocation, not a plan: it doesn't know streets, hills, cost or politics. Real value: measurable comparison (total length, travel efficiency, fault tolerance) against bike lanes and SEPTA; gaps where it builds a strong link the city lacks; explaining efficiency vs resilience to the public.
+- 2026-12-23: The dish does not prove the simulation right, or the other way around. The agents stand in for the organism's moving material, and Tero's flow model is closer to how its tubes work. Compare where the two networks agree and differ, over several runs of each.

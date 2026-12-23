@@ -61,6 +61,23 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 - Without decay the canvas washes out to white. With decay the total levels off where the loss matches the gain.
 - The trail is the agents' shared memory. They write to it but don't read it yet.
 **Next:** Sensing: each agent looks at the trail ahead, ahead-left and ahead-right, and turns toward the strongest. Small cleanup first: the "Clear the canvas" comment in `step` and the four drawing lines near the top of `src/main.ts` are left over from the dots.
+**Recordings:** `captures/2026-12-21-dots.mov` (the moving dots, before the trail), `captures/2026-12-21-comets.mov` (the fading trail, before sensing).
+
+## 2026-12-23: Sensing, and the first network
+
+**Goal:** Ease back in after two days, then let the agents read the trail.
+**What I asked for help with:** Whether the finished app runs forever, whether agents go toward the strongest trail, and whether real Physarum behaves the same way as the model.
+**What I ran:** Edited `src/main.ts` by hand with `npm run dev` running, in two steps: first `sense()` with the readings logged for one agent, then the turning.
+**Result:**
+- Each agent reads the trail at three points 9 pixels out: ahead-left, ahead and ahead-right (45° apart). It turns 45° toward the strongest, or keeps going if ahead is strongest or tied.
+- The straight comets are gone: the agents now form a connected network, with no food, map or plan.
+**Roadblocks:** None in the code.
+**What I learned / decided:** (see NOTES.md, 2026-12-23)
+- The order each frame is look, turn, move, deposit, then decay.
+- The app has no finished state: the trail has to be refreshed constantly or it fades. I choose when to stop it (a frozen frame for a print, a pause button for the page, the same number of frames for a comparison).
+- The real organism is not a copy of the model. It is one cell made of tubes with fluid pulsing through them, not separate agents, and it tends to avoid its own slime trail. What the two share is local rules, no leader, and used paths growing stronger.
+**Next:** Diffusion: spread each trail cell a little into its neighbors, the last missing piece of the basic Jones model. Before that, maybe just play with the numbers (sensor distance, angles, decay). Leftovers to delete: the "Clear the canvas" comment and the four drawing lines near the top of `src/main.ts`.
+**Recordings:** `captures/2026-12-23-network.mov` (the network forming).
 
 
 # Template
@@ -73,3 +90,4 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 **Roadblocks:** What went wrong and how it was fixed.
 **What I learned / decided:** Link to the NOTES.md decision if there is one.
 **Next:** The one thing to do next session.
+**Recordings:** Files in `captures/`, if the picture changed.
