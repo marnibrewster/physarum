@@ -28,6 +28,24 @@ const agents: Agent[] = [];
 const trail = new Float32Array(width * height);
 const nextTrail = new Float32Array(width * height);
 const diffuseAmount = 0.2;
+const foodAmount = 5;
+const foodRadius = 2;
+const foods = [
+  { x: 130, y: 150 },
+  { x: 270, y: 150 }
+];
+const scentStrength = 1;
+const scentRange = 40;
+const scent = new Float32Array(width * height);
+
+for (let y = 0; y < height; y++) {
+  for (let x = 0; x < width; x++) {
+    for (const food of foods) {
+      const distance = Math.hypot(x - food.x, y - food.y);
+      scent[y * width + x] += scentStrength * Math.exp(-distance / scentRange);
+    }
+  }
+}
 
 const image = ctx.createImageData(width, height);
 
@@ -64,7 +82,19 @@ function sense(a: Agent, offset: number) {
   const y = Math.floor(a.y + Math.sin(angle) * sensorDistance);
   const wrappedX = (x + width) % width;
   const wrappedY = (y + height) % height;
-  return trail[wrappedY * width + wrappedX];
+  // return trail[wrappedY * width + wrappedX];
+  const index = wrappedY * width + wrappedX;
+  return trail[index] + scent[index];
+}
+
+function feed() {
+  for (const food of foods) {
+    for (let dy = -foodRadius; dy <= foodRadius; dy++) {
+      for (let dx = -foodRadius; dx <= foodRadius; dx++) {
+        trail[(food.y + dy) * width + (food.x + dx)] += foodAmount;
+      }
+    }
+  }
 }
 
 function step() {
@@ -106,6 +136,7 @@ function step() {
     trail[index] += 1;
   }
 
+  feed();
   diffuse();
 
   for (let i = 0; i < trail.length; i++) {

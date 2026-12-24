@@ -20,9 +20,13 @@ One line each, newest at the bottom of each section.
 - 2026-12-23: Sensing: three readings, 9 pixels out, at 0 and ±45°; turn 45° toward the strongest, keep going if ahead is strongest or tied. Starting values to play with.
 - 2026-12-23: Simpler than Jones on one point: when both sides beat ahead, his agents turn randomly; ours turn to the stronger side.
 - 2026-12-23: The network never settles for good. In a separate one-minute test of the same rules (one run), it kept merging into fewer, larger loops. So any comparison between runs needs the same number of frames.
-- 2026-12-23: Record a short video in `captures/` whenever the picture visibly changes, named `YYYY-MM-DD-what-it-shows.mov`. Keep files to a few MB, since git keeps every version.
+- 2026-12-23: Record a short video in `captures/` whenever the picture visibly changes, named `YYYY-MM-DD-what-it-shows.mov`. Keep files to a few MB, since git keeps every version. If a clip is sped up, say by how much wherever it is shown.
 - 2026-12-23: Diffusion: each cell moves `diffuseAmount` (0.2 for now) of the way toward its 3×3 average, using a second array (`nextTrail`). Jones uses the full average, which is an amount of 1.
 - 2026-12-23: More diffusion seems to thin the network faster. In separate one-minute tests (one run per setting), 0.05 still had a few large loops at the end; 0.2 and above had only a few strands. Pick by eye for now.
+- 2026-12-24: Food adds 5 to a 5×5 block of trail every frame. This holds lines that bump into it but doesn't attract agents from farther than their feelers reach (9 pixels).
+- 2026-12-24: Food also has a scent map, `strength × e^(−distance / range)`, added to the trail when agents sense. Strength 1 and range 40 for now; worked out once at the start.
+- 2026-12-24: Scent does not make the agents link two foods reliably. At the current settings, separate one-minute tests ended with the foods linked in 1 of 5 runs (2 of 5 with no scent), too few runs to say scent helps or hurts. At strength 5, with walls instead of wrapping, also 1 of 5, and in the one run looked at closely only a blob on each food was left.
+- 2026-12-24: The agent model has nothing that rewards connecting foods, which is a reason to build Tero's flow model later. Still untested: whether food points closer together link better.
 
 ### MAP
 

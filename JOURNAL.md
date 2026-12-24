@@ -95,6 +95,23 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 **Next:** Food: fixed points that add trail every frame. Two points first, then a triangle. Will it build a triangle, or a Y that meets in the middle? Easy things to try before that: the number of agents, and feelers that reach 20 pixels instead of 9.
 **Recordings:** `captures/2026-12-23-diffuse.mov` (smoother veins, with diffusion on).
 
+## 2026-12-24: Food and scent
+
+**Goal:** Give the network two food points and see whether it links them.
+**What I asked for help with:** Starting on food, and how to speed up a screen recording.
+**What I ran:** Edited `src/main.ts` by hand with `npm run dev` running.
+**Result:**
+- `feed()` adds trail at two food points every frame, 140 pixels apart. In my run, one food point kept a line attached and the other sat alone as a white dot.
+- `scent`: a second map that is strong at the food and fades with distance. Agents now follow trail plus scent. It is worked out once, since the food doesn't move.
+- The higher `scentStrength` was, the faster the network thinned to a single line ending at the food.
+**Roadblocks:** Nothing broke, but the two points don't link reliably.
+**What I learned / decided:** (see NOTES.md, 2026-12-24)
+- An agent halfway between the foods knows nothing about them without scent: its feelers reach 9 pixels.
+- Finding food and connecting food are different problems. Scent helps with the first and, when strong, seems to work against the second.
+- No rule rewards an agent for connecting two foods. The real organism is one body with fluid flowing between them, which is what Tero's flow model describes.
+**Next:** Move the two food points closer together (for example x = 170 and x = 230) and see whether links last longer. Then a triangle.
+**Recordings:** `captures/2026-12-24-food.mov` (two food points with scent; sped up about 3×, from 30 seconds to 10, with `ffmpeg`). Both food points keep lines attached, but no direct line forms between them.
+
 
 # Template
 ## Today's date, ex: 2026-12-20
