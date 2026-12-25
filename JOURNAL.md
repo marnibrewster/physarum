@@ -112,6 +112,23 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 **Next:** Move the two food points closer together (for example x = 170 and x = 230) and see whether links last longer. Then a triangle.
 **Recordings:** `captures/2026-12-24-food.mov` (two food points with scent; sped up about 3×, from 30 seconds to 10, with `ffmpeg`). Both food points keep lines attached, but no direct line forms between them.
 
+## 2026-12-25: Distance, a triangle, and walls
+
+**Goal:** Find out whether distance decides if two food points link, then try three.
+**What I asked for help with:** The next step, why a refresh lagged, how long to let a run go, and whether food can be too close as well as too far.
+**What I ran:** Edited `src/main.ts` by hand with `npm run dev` running. Counted links over 5 reloads at each of three distances.
+**Result:**
+- `loop()` now runs `step()` three times per frame, so 20 seconds on screen is 3,600 steps, the same as a minute before.
+- Two foods, linked after 20 seconds, my counts: 2 of 5 at 140 pixels apart, 4 of 5 at 60, 3 of 5 at 30. A separate scratch test of the same rules, 28 runs per distance: 6, 21 and 21 of 28.
+- Three foods in a triangle with 60-pixel sides: left to run, it settles into one line joining two foods, with the third alone as a dot.
+- Walls: agents can't leave the canvas, and feelers read -1 past an edge.
+**Roadblocks:** The page froze on refresh. `loop` was defined and started inside `step`, so every step started another loop and the number of loops tripled every frame. Fix: move it below `step`.
+**What I learned / decided:** (see NOTES.md, 2026-12-25)
+- Too far is real. Too close was my guess from 3 of 5 against 4 of 5, but five runs is too few to tell those apart, and the larger test found no difference.
+- There is no natural end to a run, so pick a time and use it every time.
+- Wrapping edges aren't why a food gets dropped: it still happens with walls.
+**Next:** Start on the map: more food points, in the shape of the Indego service area. Tero's flow model is the other direction, since it is built to keep foods connected.
+
 
 # Template
 ## Today's date, ex: 2026-12-20

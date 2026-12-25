@@ -27,6 +27,11 @@ One line each, newest at the bottom of each section.
 - 2026-12-24: Food also has a scent map, `strength × e^(−distance / range)`, added to the trail when agents sense. Strength 1 and range 40 for now; worked out once at the start.
 - 2026-12-24: Scent does not make the agents link two foods reliably. At the current settings, separate one-minute tests ended with the foods linked in 1 of 5 runs (2 of 5 with no scent), too few runs to say scent helps or hurts. At strength 5, with walls instead of wrapping, also 1 of 5, and in the one run looked at closely only a blob on each food was left.
 - 2026-12-24: The agent model has nothing that rewards connecting foods, which is a reason to build Tero's flow model later. Still untested: whether food points closer together link better.
+- 2026-12-25: Closer food links better, up to a point. Two foods still linked after 3,600 steps (wrapping edges, scratch test): 6 of 28 runs at 140 pixels apart, 21 of 28 at 60, 21 of 28 at 30. Where the drop happens between 60 and 140 is untested.
+- 2026-12-25: Three foods (60-pixel triangle) don't stay connected. In scratch tests no run joined all three after 10,800 steps: 20 of 21 kept one link with wrapping, 13 of 14 with walls.
+- 2026-12-25: Walls replace wrapping: a blocked agent stays put and turns to a random heading; feelers read -1 off the canvas. `diffuse()` still wraps, so a little trail leaks across edges; fix when the map goes in.
+- 2026-12-25: Compare runs at fixed times: 3,600 steps (20 seconds at `stepsPerFrame` 3, still changing) and 10,800 steps (60 seconds, mostly settled).
+- 2026-12-25: One run is never "the" network. Idea for the map and prints: run it many times and draw the links that keep coming back darker.
 
 ### MAP
 

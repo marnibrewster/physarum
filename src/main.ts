@@ -31,8 +31,9 @@ const diffuseAmount = 0.2;
 const foodAmount = 5;
 const foodRadius = 2;
 const foods = [
-  { x: 130, y: 150 },
-  { x: 270, y: 150 }
+  { x: 170, y: 165 },
+  { x: 230, y: 165 },
+  { x: 200, y: 113 }
 ];
 const scentStrength = 1;
 const scentRange = 40;
@@ -80,10 +81,10 @@ function sense(a: Agent, offset: number) {
   const angle = a.heading + offset;
   const x = Math.floor(a.x + Math.cos(angle) * sensorDistance);
   const y = Math.floor(a.y + Math.sin(angle) * sensorDistance);
-  const wrappedX = (x + width) % width;
-  const wrappedY = (y + height) % height;
-  // return trail[wrappedY * width + wrappedX];
-  const index = wrappedY * width + wrappedX;
+  if (x < 0 || x >= width || y < 0 || y >= height) {
+    return -1;
+  }
+  const index = y * width + x;
   return trail[index] + scent[index];
 }
 
@@ -117,19 +118,14 @@ function step() {
       a.heading += turnAngle;
     }
 
-    a.x = a.x + Math.cos(a.heading) * speed;
-    a.y = a.y + Math.sin(a.heading) * speed;
-    if (a.x < 0) {
-      a.x = a.x + width;
-    }
-    if (a.x >= width) {
-      a.x = a.x - width;
-    }
-    if (a.y < 0) {
-      a.y = a.y + height;
-    }
-    if (a.y >= height) {
-      a.y = a.y - height;
+    const nextX = a.x + Math.cos(a.heading) * speed;
+    const nextY = a.y + Math.sin(a.heading) * speed;
+
+    if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) {
+      a.heading = Math.random() * 2 * Math.PI;
+    } else {
+      a.x = nextX;
+      a.y = nextY;
     }
     
     const index = Math.floor(a.y) * width + Math.floor(a.x);
@@ -148,9 +144,15 @@ function step() {
     image.data[i * 4 + 3] = 255; // alpha: fully opaque
   }
   ctx.putImageData(image, 0, 0);
-  
-  requestAnimationFrame(step);
 }
 
+const stepsPerFrame = 3;
 
-requestAnimationFrame(step);
+function loop() {
+  for (let i = 0; i < stepsPerFrame; i++) {
+    step();
+  }
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
