@@ -26,12 +26,16 @@ One line each, newest at the bottom of each section.
 - 2026-12-24: Food adds 5 to a 5×5 block of trail every frame. This holds lines that bump into it but doesn't attract agents from farther than their feelers reach (9 pixels).
 - 2026-12-24: Food also has a scent map, `strength × e^(−distance / range)`, added to the trail when agents sense. Strength 1 and range 40 for now; worked out once at the start.
 - 2026-12-24: Scent does not make the agents link two foods reliably. At the current settings, separate one-minute tests ended with the foods linked in 1 of 5 runs (2 of 5 with no scent), too few runs to say scent helps or hurts. At strength 5, with walls instead of wrapping, also 1 of 5, and in the one run looked at closely only a blob on each food was left.
-- 2026-12-24: The agent model has nothing that rewards connecting foods, which is a reason to build Tero's flow model later. Still untested: whether food points closer together link better.
+- 2026-12-24: The agent model has nothing that rewards connecting foods, which is a reason to build Tero's flow model later.
 - 2026-12-25: Closer food links better, up to a point. Two foods still linked after 3,600 steps (wrapping edges, scratch test): 6 of 28 runs at 140 pixels apart, 21 of 28 at 60, 21 of 28 at 30. Where the drop happens between 60 and 140 is untested.
 - 2026-12-25: Three foods (60-pixel triangle) don't stay connected. In scratch tests no run joined all three after 10,800 steps: 20 of 21 kept one link with wrapping, 13 of 14 with walls.
 - 2026-12-25: Walls replace wrapping: a blocked agent stays put and turns to a random heading; feelers read -1 off the canvas. `diffuse()` still wraps, so a little trail leaks across edges; fix when the map goes in.
 - 2026-12-25: Compare runs at fixed times: 3,600 steps (20 seconds at `stepsPerFrame` 3, still changing) and 10,800 steps (60 seconds, mostly settled).
 - 2026-12-25: One run is never "the" network. Idea for the map and prints: run it many times and draw the links that keep coming back darker.
+- 2026-12-26: Walls are now the edge of the land, not the canvas: `land` holds 1 or 0 per pixel. Agents start and stay on land, feelers read -1 off it, and `diffuse()` keeps the trail at 0 there (this fixes the 2026-12-25 leak).
+- 2026-12-26: The city is about a quarter of the canvas, so 2,000 agents are packed closer than before and the lines are thicker. Runs on the map can't be compared directly with the blank-canvas runs.
+- 2026-12-26: Food is drawn as pink squares, since a trail with no food looks the same as one with food.
+- 2026-12-26: Open: should scent cross water? `scent` uses straight-line distance, so agents may smell food across a river they can't cross. West Philly's line runs along the river, which fits, but hasn't been tested.
 
 ### MAP
 
@@ -40,6 +44,12 @@ One line each, newest at the bottom of each section.
 - 2026-12-20: One-way streets don't fit Physarum (its tubes shuttle both ways); leave direction out.
 - 2026-12-20: Map the Indego service area, not the whole city: at dish size the whole city is about 1:125,000 and clusters would crowd.
 - 2026-12-20: Food points (still open) set the question: trip volume = riding as it is; population or jobs = people whether or not they ride; equity weighting (car-free households, SEPTA-cut neighborhoods) = people with the fewest options. Same simulation, different food, compare networks.
+- 2026-12-26: The project isn't tied to Indego. Food is still open; parks and green spaces, SEPTA stations and personal places joined the list. The map works the same for any list of longitudes and latitudes.
+- 2026-12-26: On screen, start with the whole city; the Indego-area crop (2026-12-20) was for the dish. Cropping later means changing the four bounds.
+- 2026-12-26: Projection: longitude × cos(middle latitude), one scale for both directions, latitude flipped because canvas y points down. One pixel is about 107 meters on the 400×300 canvas.
+- 2026-12-26: Outline and river shapes are City of Philadelphia public data (`services.arcgis.com/fLeGjb7u4uXqeF9q`): `City_Limits` (layer 0) and `Hydrographic_Features_Poly` (layer 1, `creek_name` Schuylkill River or Delaware River, `muni` Philadelphia city). Credit the city on the page.
+- 2026-12-26: Rivers get a 1-pixel stroke on top of their fill. The Schuylkill is barely wider than a pixel, and without the stroke there were diagonal gaps to slip through. In a separate check, the stroke split the land into two pieces, east and west. Rivers are drawn slightly wide as a result.
+- 2026-12-26: Put it online once it has the map, a title and label saying it's a model, and a layout that works on a phone. WebGPU can come after.
 
 ### ORGANISM
 

@@ -1,3 +1,6 @@
+import cityLimits from './city-limits.json';
+import rivers from './rivers.json';
+
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `<canvas id="myCanvas" width="400" height="300"></canvas>`;
 
 const canvas = document.getElementById('myCanvas') as HTMLCanvasElement | null;
@@ -15,12 +18,86 @@ if (!ctx) {
 // Clear the canvas before we redraw all of the dots at their new locations:
 const width = canvas.width;
 const height = canvas.height;
+const outline = cityLimits.features[0].geometry.coordinates[0];
 
-ctx.fillStyle = '#0b0f0e';
-ctx.fillRect(0, 0, width, height);
+let minLon = Infinity;
+let maxLon = -Infinity;
+let minLat = Infinity;
+let maxLat = -Infinity;
 
-ctx.fillStyle = '#10b981';
-ctx.fillRect(width / 2, height / 2, 1, 1);
+for (const [lon, lat] of outline) {
+  minLon = Math.min(minLon, lon);
+  maxLon = Math.max(maxLon, lon);
+  minLat = Math.min(minLat, lat);
+  maxLat = Math.max(maxLat, lat);
+}
+
+const padding = 10;
+const middleLat = (minLat + maxLat) / 2;
+const lonShrink = Math.cos(middleLat * Math.PI / 180); // cos wants radians
+
+const cityWidth = (maxLon - minLon) * lonShrink;
+const cityHeight = maxLat - minLat;
+
+// pixel per degree: whichever direction is the tighter fit
+const scale = Math.min((width - padding * 2) / cityWidth, (height - padding * 2) / cityHeight);
+
+const offsetX = (width - cityWidth * scale) / 2;
+const offsetY = (height - cityHeight * scale) / 2;
+
+function project(lon: number, lat: number) {
+  return {
+    x: offsetX + (lon - minLon) * lonShrink * scale,
+    y: offsetY + (maxLat - lat) * scale
+  }
+}
+
+const cityPath = new Path2D();
+for (const [lon, lat] of outline) {
+  const { x, y } = project(lon, lat);
+  cityPath.lineTo(x, y);
+}
+cityPath.closePath();
+
+const riverPath = new Path2D();
+for (const feature of rivers.features) {
+  for (const ring of feature.geometry.coordinates) {
+    ring.forEach(([lon, lat], i) => {
+      const { x, y } = project(lon, lat);
+      if (i === 0) {
+        riverPath.moveTo(x, y); // lift the pen between shapes
+      } else {
+        riverPath.lineTo(x, y);
+      }
+    });
+    riverPath.closePath();
+  }
+}
+
+ctx.fill(riverPath);
+ctx.stroke(riverPath);
+const riverPixels = ctx.getImageData(0, 0, width, height).data;
+
+const land = new Uint32Array(width * height);
+for (let y = 0; y < height; y++) {
+  for (let x = 0; x < width; x++) {
+    const i = y * width + x;
+    const isRiver = riverPixels[i * 4 + 3] > 127; // alpha: was anything drawn here? 
+    if (ctx.isPointInPath(cityPath, x + 0.5, y + 0.5) && !isRiver) {
+      land[i] = 1;
+    }
+  }
+}
+
+function isLand(x: number, y: number) {
+  if (x < 0 || x >= width || y < 0 || y >= height) {
+    return false;
+  } 
+  return land[Math.floor(y) * width + Math.floor(x)] === 1;
+}
+
+ctx.strokeStyle = '#10b981';
+ctx.fillStyle = '#1e40af';
 
 type Agent = { x: number; y: number; heading: number; }
 const agents: Agent[] = [];
@@ -50,9 +127,12 @@ for (let y = 0; y < height; y++) {
 
 const image = ctx.createImageData(width, height);
 
-for (let i = 0; i < 2000; i++) {
-  // floor these for cripsness so that they're not drawn on half pixels
-  agents.push({ x:  Math.random() * width, y:  Math.random() * height, heading: Math.random() * 2 * Math.PI } );
+while (agents.length < 2000) {
+  const x = Math.random() * width;
+  const y = Math.random() * height;
+  if (isLand(x, y)) {
+    agents.push({ x, y, heading: Math.random() * 2 * Math.PI });
+  }
 }
 
 const sensorDistance = 9;
@@ -71,6 +151,10 @@ function diffuse() {
         }
       }
       const i = y * width + x;
+      if (land[i] === 0) {
+        nextTrail[i] = 0;
+        continue;
+      }
       nextTrail[i] = trail[i] * (1 - diffuseAmount) + (sum / 9) * diffuseAmount;
     }
   }
@@ -82,6 +166,9 @@ function sense(a: Agent, offset: number) {
   const x = Math.floor(a.x + Math.cos(angle) * sensorDistance);
   const y = Math.floor(a.y + Math.sin(angle) * sensorDistance);
   if (x < 0 || x >= width || y < 0 || y >= height) {
+    return -1;
+  }
+  if (!isLand(x, y)) {
     return -1;
   }
   const index = y * width + x;
@@ -123,6 +210,8 @@ function step() {
 
     if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) {
       a.heading = Math.random() * 2 * Math.PI;
+    } else if (!isLand(nextX, nextY)) {
+      a.heading = Math.random() * 2 * Math.PI;
     } else {
       a.x = nextX;
       a.y = nextY;
@@ -152,6 +241,17 @@ function loop() {
   for (let i = 0; i < stepsPerFrame; i++) {
     step();
   }
+  if (ctx) {
+    ctx.fillStyle = '#1e40af';
+    ctx.fill(riverPath);
+    ctx.stroke(cityPath);
+  
+    ctx.fillStyle = 'hotpink';
+    for (const food of foods) {
+      ctx.fillRect(food.x - foodRadius, food.y - foodRadius, 5, 5);
+    }
+  }
+  ctx?.stroke?.(cityPath);
   requestAnimationFrame(loop);
 }
 

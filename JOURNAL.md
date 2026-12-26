@@ -128,6 +128,29 @@ then `git init`, a first commit, and a push to `github.com/marnibrewster/physaru
 - There is no natural end to a run, so pick a time and use it every time.
 - Wrapping edges aren't why a food gets dropped: it still happens with walls.
 **Next:** Start on the map: more food points, in the shape of the Indego service area. Tero's flow model is the other direction, since it is built to keep foods connected.
+**Recordings:** `captures/2026-12-25-triangle.mov` (three foods with walls: a web thins to one line joining two foods, with the third alone).
+
+## 2026-12-26: Philadelphia on the canvas
+
+**Goal:** Start the map: the city's outline, then the rivers.
+**What I asked for help with:** Whether the project has to be about Indego (no, still open), whether to put it online now or wait for the map (wait), and the map one step at a time.
+**What I ran:** Downloaded `src/city-limits.json` and `src/rivers.json` with `curl` (public City of Philadelphia data; addresses in NOTES.md). Edited `src/main.ts` by hand with `npm run dev` running.
+**Result:**
+- `project()` turns longitude and latitude into canvas x and y, and the outline of Philadelphia is drawn on top of the trail.
+- `land`: one number per pixel, 1 for land and 0 for everything else. Agents start on land and can't leave it, and the trail doesn't spread past it.
+- The Schuylkill and the Delaware are walls, with no bridges yet.
+- The food points are pink squares. The three from the triangle all landed inside the city, east of the Schuylkill.
+- West Philly, cut off and with no food, makes its own separate line along the river. East of the river, one line joins two foods and the third ends up alone, as before.
+**Roadblocks:**
+- The bounding box came out as `Infinity`: a maximum has to start at `-Infinity`.
+- With nothing marking the food, I read the white lines as food and thought two of the points were west of the river. Hence the pink squares.
+**What I learned / decided:** (see NOTES.md, 2026-12-26)
+- A degree of longitude shrinks with the cosine of the latitude: about 0.77 at Philadelphia. The city's box is wider than tall in degrees, but taller than wide on the ground.
+- Ask the slow question once per pixel at the start (is this land?), then look up the answer.
+- `getImageData` is `putImageData` in reverse: draw a shape, then read its pixels.
+- A white line doesn't mean food. Agents follow each other's trail with no food at all.
+**Next:** Put one food point in West Philly (about 52nd and Market) and see whether scent pulls lines toward the river from both sides. Then decide whether scent should cross water, then add bridges.
+**Recordings:** `captures/2026-12-26-map.mov` (the outline, rivers and three foods; the network thins to one line on each side of the Schuylkill, plus a lone food).
 
 
 # Template
